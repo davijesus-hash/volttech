@@ -54,18 +54,18 @@ app.use("/admin", adminRoutes);
 // Landing Page
 app.get("/", async (req, res) => {
   try {
-    const resultado = await DB.query("SELECT * FROM produtos LIMIT 6");
-    res.render("index", { produtos: resultado.rows });
+    const resultado = await DB.query("SELECT * FROM produtos WHERE ativo = TRUE LIMIT 6");
+    res.render("landing/index", { produtos: resultado.rows });
   } catch (erro) {
-    res.render("index", { produtos: [] });
+    res.render("landing/index", { produtos: [] });
   }
 });
 
 // Catálogo Público (Apenas Visualização para Clientes)
 app.get("/produtos", async (req, res) => {
   try {
-    const resultado = await DB.query("SELECT * FROM produtos ORDER BY id DESC");
-    res.render("produtos-publico", { produtos: resultado.rows });
+    const resultado = await DB.query("SELECT * FROM produtos WHERE ativo = TRUE ORDER BY id DESC");
+    res.render("landing/produtos", { produtos: resultado.rows });
   } catch (erro) {
     res.status(500).send("Erro ao carregar o catálogo de produtos.");
   }
@@ -80,7 +80,7 @@ app.get("/login", (req, res) => {
   if (req.session && req.session.usuario) {
     return res.redirect("/admin/dashboard");
   }
-  res.render("login", { erro: null });
+  res.render("landing/login", { erro: null });
 });
 
 // POST: Processar Login 
@@ -93,22 +93,20 @@ app.post("/login", async (req, res) => {
        FROM usuarios 
        WHERE LOWER(email) = LOWER($1) 
          AND senha = $2`,
-      [email ? email.trim() : '', senha]
+      [email ? email.trim() : "", senha]
     );
 
     if (resultado.rows.length === 0) {
-      return res.render("login", {
+      return res.render("landing/login", {
         erro: "E-mail ou senha inválidos"
       });
     }
 
-    // Grava a sessão com os dados do utilizador
     req.session.usuario = resultado.rows[0];
-
     return res.redirect("/admin/dashboard");
   } catch (erro) {
     console.error("Erro no login:", erro);
-    return res.render("login", {
+    return res.render("landing/login", {
       erro: "Erro interno ao processar o login."
     });
   }

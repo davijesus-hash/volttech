@@ -1,0 +1,33 @@
+<%- include('../includes/head-publico', { titulo: 'VoltTech - Produtos', cssExtra: 'produtos.css' }) %>
+<%- include('../includes/navbar-publica', { paginaAtiva: 'produtos' }) %>
+
+<main class="catalog-container">
+    <div class="catalog-controls">
+        <div class="filter-group">
+            <h2 style="color: #ffffff; font-size: 1.6rem;">Nosso Catálogo</h2>
+        </div>
+    </div>
+
+    <section class="products-grid-catalog" style="margin-top: 24px;">
+        <% if (produtos && produtos.length > 0) { %>
+            <% produtos.forEach(p => { %>
+                <div class="product-card-catalog">
+                    <div class="product-card-image">
+                        <img src="<%= p.imagem_url || 'https://via.placeholder.com/300' %>" alt="<%= p.nome %>">
+                    </div>
+                    <div class="product-card-info">
+                        <h3 class="product-card-title"><%= p.nome %></h3>
+                        <p class="product-card-price">R$ <%= Number(p.preco || 0).toFixed(2).replace('.', ',') %></p>
+                        <p class="product-card-condition">Condição: <strong><%= p.condicao || 'Excelente' %></strong></p>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div style="grid-column: 1 / -1; text-align: center; color: #ffffff; padding: 40px;">
+                <p>Nenhum produto disponível no momento.</p>
+            </div>
+        <% } %>
+    </section>
+</main>
+
+<%- include('../includes/footer-publico') %>

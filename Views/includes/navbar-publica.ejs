@@ -1,0 +1,19 @@
+<header class="navbar">
+    <div class="logo">
+        <a href="/">
+            <img src="/img/VoltTech.png" alt="Logo VoltTech" class="logo-icon">
+            <h1>VoltTech</h1>
+        </a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/" class="<%= paginaAtiva === 'inicio' ? 'active' : '' %>">Início</a>
+        <a href="/produtos" class="<%= paginaAtiva === 'produtos' ? 'active' : '' %>">Produtos</a>
+        <a href="/#sobre">Sobre nós</a>
+        <a href="/#contato">Contato</a>
+    </nav>
+
+    <a href="/admin/dashboard" class="btn-admin">
+        Área Administrativa
+    </a>
+</header>

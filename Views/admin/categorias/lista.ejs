@@ -1,0 +1,41 @@
+<%- include('../../includes/head-admin', { subTitulo: 'Categorias' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: 'Categorias', menuAtivo: 'categorias' }) %>
+
+<main class="dashboard-container">
+    <div class="header-action-row">
+        <a href="/admin/categorias/nova" class="btn-primary-action">Criar categorias</a>
+    </div>
+
+    <div class="dashboard-card table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOME</th>
+                    <th>DESCRIÇÃO</th>
+                    <th class="text-right">AÇÕES</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (categorias && categorias.length > 0) { %>
+                    <% categorias.forEach(c => { %>
+                        <tr>
+                            <td><%= c.id %></td>
+                            <td><strong><%= c.nome %></strong></td>
+                            <td><%= c.descricao || '-' %></td>
+                            <td class="text-right">
+                                <a href="/admin/categorias/editar/<%= c.id %>" class="btn-table-edit">Editar</a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="4" class="text-center">Nenhuma categoria cadastrada.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

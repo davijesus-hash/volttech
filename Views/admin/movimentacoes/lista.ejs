@@ -1,0 +1,48 @@
+<%- include('../../includes/head-admin', { subTitulo: 'Movimentações' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: 'Movimentações', menuAtivo: 'movimentacoes' }) %>
+
+<main class="dashboard-container">
+    <div class="header-action-row">
+        <a href="/admin/movimentacoes/nova" class="btn-primary-action">+ Registrar Movimentação</a>
+    </div>
+
+    <div class="dashboard-card table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>PRODUTO</th>
+                    <th>TIPO</th>
+                    <th>QUANTIDADE</th>
+                    <th>MOTIVO / OBSERVAÇÃO</th>
+                    <th>DATA</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (movimentacoes && movimentacoes.length > 0) { %>
+                    <% movimentacoes.forEach(m => { %>
+                        <% const isEntrada = m.tipo && m.tipo.toLowerCase() === 'entrada'; %>
+                        <tr>
+                            <td><%= m.id %></td>
+                            <td><strong><%= m.produto %></strong></td>
+                            <td>
+                                <span class="badge-mov <%= isEntrada ? 'badge-entrada' : 'badge-saida' %>">
+                                    <%= isEntrada ? 'Entrada' : 'Saída' %>
+                                </span>
+                            </td>
+                            <td><strong><%= isEntrada ? '+' : '-' %><%= m.quantidade %> un</strong></td>
+                            <td><%= m.motivo || '-' %></td>
+                            <td><%= m.criado_em ? new Date(m.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '-' %></td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 24px;">Nenhuma movimentação registrada.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

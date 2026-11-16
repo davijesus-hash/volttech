@@ -1,0 +1,38 @@
+<%- include('../../includes/head-admin', { subTitulo: 'Cadastro de Usuário' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: 'Cadastro de Usuário', menuAtivo: 'usuarios' }) %>
+
+<main class="dashboard-container">
+    <div class="dashboard-card form-card-large">
+        <form action="/admin/usuarios/salvar" method="POST" class="admin-form">
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" name="nome" placeholder="Ex: João Silva" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" name="email" placeholder="joao@volttech.com" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" name="senha" placeholder="Digite a senha" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Situação</label>
+                <select name="situacao" class="input-dash">
+                    <option value="Ativo">Ativo</option>
+                    <option value="Inativo">Inativo</option>
+                </select>
+            </div>
+
+            <div class="form-actions-right">
+                <a href="/admin/usuarios" class="btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn-salvar">Salvar</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

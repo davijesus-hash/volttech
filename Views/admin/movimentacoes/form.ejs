@@ -1,0 +1,59 @@
+<%- include('../../includes/head-admin', { subTitulo: 'Nova Movimentação' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: 'Nova Movimentação', menuAtivo: 'movimentacoes' }) %>
+
+<main class="dashboard-container">
+    <div class="dashboard-card form-card-large">
+        <% if (typeof erro !== 'undefined' && erro) { %>
+            <div class="error-alert" style="background-color: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center; font-size: 0.85rem;">
+                <%= erro %>
+            </div>
+        <% } %>
+
+        <form action="/admin/movimentacoes/salvar" method="POST" class="admin-form">
+            <div class="form-group">
+                <label>Produto</label>
+                <select name="produto_id" required class="input-dash">
+                    <option value="">Selecione um produto...</option>
+                    <% if (produtos) { %>
+                        <% produtos.forEach(p => { %>
+                            <option value="<%= p.id %>">
+                                <%= p.nome %> (Estoque atual: <%= p.quantidade %> un)
+                            </option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Movimentação</label>
+                <div class="segmented-control">
+                    <label>
+                        <input type="radio" name="tipo" value="entrada" checked>
+                        <span>Entrada (+)</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="tipo" value="saida">
+                        <span>Saída (-)</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Quantidade</label>
+                <input type="number" name="quantidade" min="1" placeholder="Ex: 5" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Motivo / Observação</label>
+                <input type="text" name="motivo" placeholder="Ex: Reposição de fornecedor, Venda balcão, Avaria..." class="input-dash">
+            </div>
+
+            <div class="form-actions-right">
+                <a href="/admin/movimentacoes" class="btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn-salvar">Registrar</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

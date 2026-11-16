@@ -3,10 +3,16 @@ const router = express.Router();
 const DB = require("../db");
 
 // ==========================================
-// MIDDLEWARE DE PROTEÇÃO (LIBERADO PARA TESTES)
+// MIDDLEWARE DE PROTEÇÃO
 // ==========================================
 function requerAdmin(req, res, next) {
-    return next();
+    // Se quiser testar sem fazer login, descomente a linha abaixo:
+    // return next();
+
+    if (req.session && req.session.usuario) {
+        return next();
+    }
+    return res.redirect("/login");
 }
 
 router.use(requerAdmin);
@@ -23,7 +29,7 @@ router.get("/dashboard", async (req, res) => {
         let usuarios = [];
 
         try {
-            const resProd = await DB.query("SELECT COUNT(*) FROM produtos");
+            const resProd = await DB.query("SELECT COUNT(*) FROM produtos WHERE ativo = TRUE");
             totalProdutos = parseInt(resProd.rows[0]?.count || 0);
         } catch (e) { console.error("Aviso produtos:", e.message); }
 
@@ -33,7 +39,7 @@ router.get("/dashboard", async (req, res) => {
         } catch (e) { console.error("Aviso pedidos:", e.message); }
 
         try {
-            const resEst = await DB.query("SELECT id, nome, quantidade FROM produtos ORDER BY quantidade DESC LIMIT 8");
+            const resEst = await DB.query("SELECT id, nome, quantidade FROM produtos WHERE ativo = TRUE ORDER BY quantidade DESC LIMIT 8");
             produtosAltoEstoque = resEst.rows || [];
         } catch (e) { console.error("Aviso estoque:", e.message); }
 
@@ -48,11 +54,10 @@ router.get("/dashboard", async (req, res) => {
         } catch (e) { console.error("Aviso movimentacoes:", e.message); }
 
         try {
-            const resUser = await DB.query("SELECT id, nome, email, COALESCE(situacao, 'Ativo') as situacao FROM usuarios ORDER BY id DESC");
+            const resUser = await DB.query("SELECT id, nome, email, COALESCE(situacao, 'Ativo') AS situacao FROM usuarios ORDER BY id DESC");
             usuarios = resUser.rows || [];
         } catch (e) { console.error("Aviso usuarios:", e.message); }
 
-        // Tenta renderizar 'admin/dashboard' e faz fallback para 'dashboard' se a estrutura de pastas for plana
         res.render("admin/dashboard", {
             vendasMes: 24500.0,
             totalPedidos,
@@ -60,19 +65,6 @@ router.get("/dashboard", async (req, res) => {
             produtosAltoEstoque,
             movimentacoes,
             usuarios
-        }, (err, html) => {
-            if (err) {
-                // Caso a view esteja direto em views/dashboard.ejs e não em views/admin/dashboard.ejs
-                return res.render("dashboard", {
-                    vendasMes: 24500.0,
-                    totalPedidos,
-                    totalProdutos,
-                    produtosAltoEstoque,
-                    movimentacoes,
-                    usuarios
-                });
-            }
-            res.send(html);
         });
     } catch (erro) {
         console.error("Erro no dashboard:", erro);
@@ -83,56 +75,50 @@ router.get("/dashboard", async (req, res) => {
 // ==========================================
 // 2. PRODUTOS / ESTOQUE ADMIN (/admin/produtos)
 // ==========================================
-
-// GET: Listar Produtos
 router.get(["/produtos", "/estoque"], async (req, res) => {
     try {
-        const resultado = await DB.query("SELECT * FROM produtos ORDER BY id DESC");
-        res.render("admin/produtos-estoque", { produtos: resultado.rows });
+        const resultado = await DB.query("SELECT * FROM produtos WHERE ativo = TRUE ORDER BY id DESC");
+        res.render("admin/produtos/lista", { produtos: resultado.rows });
     } catch (erro) {
         console.error("Erro ao carregar estoque:", erro);
-        res.render("admin/produtos-estoque", { produtos: [] });
+        res.render("admin/produtos/lista", { produtos: [] });
     }
 });
 
-// GET: Form Novo Produto
 router.get("/produtos/novo", async (req, res) => {
     try {
         const categorias = await DB.query("SELECT * FROM categorias ORDER BY nome");
-        res.render("admin/produto-form", { produto: null, categorias: categorias.rows });
+        res.render("admin/produtos/form", { produto: null, categorias: categorias.rows });
     } catch (erro) {
-        res.render("admin/produto-form", { produto: null, categorias: [] });
+        res.render("admin/produtos/form", { produto: null, categorias: [] });
     }
 });
 
-// POST: Salvar Novo Produto (com Registro de Movimentação Inicial)
 router.post("/produtos/salvar", async (req, res) => {
     const { nome, marca, preco, quantidade, qtd_minima, condicao, categoria_id, imagem_url } = req.body;
     try {
         const catId = categoria_id && categoria_id.toString().trim() !== "" ? parseInt(categoria_id) : null;
         const qtdInicial = parseInt(quantidade) || 0;
 
-        // 1. Insere o produto novo e retorna o ID gerado
         const resProd = await DB.query(
             `INSERT INTO produtos (nome, marca, preco, quantidade, qtd_minima, condicao, categoria_id, imagem_url)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
             [
-                nome, 
-                marca || "VoltTech", 
-                parseFloat(preco) || 0.0, 
-                qtdInicial, 
-                parseInt(qtd_minima) || 5, 
-                condicao || "Excelente", 
-                catId, 
+                nome,
+                marca || "VoltTech",
+                parseFloat(preco) || 0.0,
+                qtdInicial,
+                parseInt(qtd_minima) || 5,
+                condicao || "Excelente",
+                catId,
                 imagem_url || "https://via.placeholder.com/300"
             ]
         );
 
-        // 2. Registra como 'entrada' no histórico de movimentações se a quantidade for maior que zero
         if (resProd.rows.length > 0 && qtdInicial > 0) {
             await DB.query(
-                `INSERT INTO movimentacoes (produto_id, tipo, quantidade, criado_em)
-                 VALUES ($1, 'entrada', $2, NOW())`,
+                `INSERT INTO movimentacoes (produto_id, tipo, quantidade, motivo, criado_em)
+                 VALUES ($1, 'entrada', $2, 'Cadastro inicial de produto', NOW())`,
                 [resProd.rows[0].id, qtdInicial]
             );
         }
@@ -144,7 +130,6 @@ router.post("/produtos/salvar", async (req, res) => {
     }
 });
 
-// GET: Carregar Tela de Edição
 router.get("/produtos/editar/:id", async (req, res) => {
     const { id } = req.params;
     try {
@@ -161,7 +146,7 @@ router.get("/produtos/editar/:id", async (req, res) => {
             console.error("Aviso ao carregar categorias:", e.message);
         }
 
-        res.render("admin/produto-editar", {
+        res.render("admin/produtos/form", {
             produto: produtoRes.rows[0],
             categorias
         });
@@ -171,13 +156,11 @@ router.get("/produtos/editar/:id", async (req, res) => {
     }
 });
 
-// POST: Salvar Alterações da Edição
 router.post("/produtos/editar/:id", async (req, res) => {
     const { id } = req.params;
     const { nome, marca, preco, condicao, quantidade, qtd_minima, imagem_url, categoria_id } = req.body;
 
     try {
-        // 1. Busca a quantidade antiga para saber a diferença
         const prodAntigo = await DB.query("SELECT quantidade FROM produtos WHERE id = $1", [parseInt(id)]);
         const qtdAntiga = prodAntigo.rows[0] ? prodAntigo.rows[0].quantidade : 0;
         const novaQtd = parseInt(quantidade) || 0;
@@ -185,7 +168,6 @@ router.post("/produtos/editar/:id", async (req, res) => {
 
         const catId = categoria_id && categoria_id.toString().trim() !== "" ? parseInt(categoria_id) : null;
 
-        // 2. Atualiza o produto
         await DB.query(`
             UPDATE produtos 
             SET nome = $1, 
@@ -198,23 +180,22 @@ router.post("/produtos/editar/:id", async (req, res) => {
                 categoria_id = $8
             WHERE id = $9
         `, [
-            nome, 
-            marca || 'VoltTech', 
-            parseFloat(preco) || 0.0, 
-            condicao || 'Excelente', 
-            novaQtd, 
-            parseInt(qtd_minima) || 5, 
-            imagem_url || 'https://via.placeholder.com/300', 
-            catId, 
+            nome,
+            marca || "VoltTech",
+            parseFloat(preco) || 0.0,
+            condicao || "Excelente",
+            novaQtd,
+            parseInt(qtd_minima) || 5,
+            imagem_url || "https://via.placeholder.com/300",
+            catId,
             parseInt(id)
         ]);
 
-        // 3. Se a quantidade mudou, grava no histórico de Movimentações!
         if (diferenca !== 0) {
-            const tipo = diferenca > 0 ? 'entrada' : 'saida';
+            const tipo = diferenca > 0 ? "entrada" : "saida";
             await DB.query(
-                `INSERT INTO movimentacoes (produto_id, tipo, quantidade, criado_em)
-                 VALUES ($1, $2, $3, NOW())`,
+                `INSERT INTO movimentacoes (produto_id, tipo, quantidade, motivo, criado_em)
+                 VALUES ($1, $2, $3, 'Ajuste manual na edição do produto', NOW())`,
                 [parseInt(id), tipo, Math.abs(diferenca)]
             );
         }
@@ -226,11 +207,10 @@ router.post("/produtos/editar/:id", async (req, res) => {
     }
 });
 
-// POST: Remover Produto
 router.post("/produtos/deletar/:id", async (req, res) => {
     const { id } = req.params;
     try {
-        await DB.query("DELETE FROM produtos WHERE id = $1", [parseInt(id)]);
+        await DB.query("UPDATE produtos SET ativo = FALSE WHERE id = $1", [parseInt(id)]);
         res.redirect("/admin/produtos");
     } catch (erro) {
         console.error("Erro ao deletar produto:", erro);
@@ -244,13 +224,13 @@ router.post("/produtos/deletar/:id", async (req, res) => {
 router.get("/usuarios", async (req, res) => {
     try {
         const resultado = await DB.query("SELECT id, nome, email, COALESCE(situacao, 'Ativo') AS situacao FROM usuarios ORDER BY id ASC");
-        res.render("admin/usuarios-lista", { usuarios: resultado.rows });
+        res.render("admin/usuarios/lista", { usuarios: resultado.rows });
     } catch (erro) {
-        res.render("admin/usuarios-lista", { usuarios: [] });
+        res.render("admin/usuarios/lista", { usuarios: [] });
     }
 });
 
-router.get("/usuarios/novo", (req, res) => res.render("admin/usuario-form"));
+router.get("/usuarios/novo", (req, res) => res.render("admin/usuarios/form"));
 
 router.post("/usuarios/salvar", async (req, res) => {
     const { nome, email, senha, situacao } = req.body;
@@ -271,13 +251,13 @@ router.post("/usuarios/salvar", async (req, res) => {
 router.get("/categorias", async (req, res) => {
     try {
         const resultado = await DB.query("SELECT * FROM categorias ORDER BY id ASC");
-        res.render("admin/categorias-lista", { categorias: resultado.rows });
+        res.render("admin/categorias/lista", { categorias: resultado.rows });
     } catch (erro) {
-        res.render("admin/categorias-lista", { categorias: [] });
+        res.render("admin/categorias/lista", { categorias: [] });
     }
 });
 
-router.get("/categorias/nova", (req, res) => res.render("admin/categoria-form"));
+router.get("/categorias/nova", (req, res) => res.render("admin/categorias/form", { categoria: null }));
 
 router.post("/categorias/salvar", async (req, res) => {
     const { nome, descricao, imagem_url } = req.body;
@@ -292,11 +272,111 @@ router.post("/categorias/salvar", async (req, res) => {
     }
 });
 
+router.get("/categorias/editar/:id", async (req, res) => {
+    try {
+        const resultado = await DB.query("SELECT * FROM categorias WHERE id = $1", [req.params.id]);
+        if (resultado.rows.length === 0) return res.redirect("/admin/categorias");
+        res.render("admin/categorias/form", { categoria: resultado.rows[0] });
+    } catch (erro) {
+        res.redirect("/admin/categorias");
+    }
+});
+
+router.post("/categorias/editar/:id", async (req, res) => {
+    const { nome, descricao, imagem_url } = req.body;
+    try {
+        await DB.query(
+            "UPDATE categorias SET nome = $1, descricao = $2, imagem_url = $3 WHERE id = $4",
+            [nome, descricao, imagem_url || null, req.params.id]
+        );
+        res.redirect("/admin/categorias");
+    } catch (erro) {
+        res.redirect("/admin/categorias");
+    }
+});
+
 // ==========================================
-// 5. FALE CONOSCO / CONTATO (/admin/contato)
+// 5. MOVIMENTAÇÕES (/admin/movimentacoes)
 // ==========================================
-router.get("/contato", (req, res) => {
-    res.render("admin/contato", { mensagens: [] });
+router.get("/movimentacoes", async (req, res) => {
+    try {
+        const resultado = await DB.query(`
+            SELECT m.id, COALESCE(p.nome, 'Produto Removido') AS produto, 
+                   m.tipo, m.quantidade, m.motivo, m.criado_em
+            FROM movimentacoes m
+            LEFT JOIN produtos p ON p.id = m.produto_id
+            ORDER BY m.criado_em DESC
+        `);
+        res.render("admin/movimentacoes/lista", { movimentacoes: resultado.rows });
+    } catch (erro) {
+        console.error("Erro ao listar movimentações:", erro);
+        res.render("admin/movimentacoes/lista", { movimentacoes: [] });
+    }
+});
+
+router.get("/movimentacoes/nova", async (req, res) => {
+    try {
+        const produtos = await DB.query("SELECT id, nome, quantidade FROM produtos WHERE ativo = TRUE ORDER BY nome");
+        res.render("admin/movimentacoes/form", { produtos: produtos.rows, erro: null });
+    } catch (erro) {
+        res.render("admin/movimentacoes/form", { produtos: [], erro: "Erro ao carregar produtos." });
+    }
+});
+
+router.post("/movimentacoes/salvar", async (req, res) => {
+    const { produto_id, tipo, quantidade, motivo } = req.body;
+    const prodId = parseInt(produto_id);
+    const qtd = parseInt(quantidade);
+    const tipoNorm = tipo && tipo.toLowerCase() === "saida" ? "saida" : "entrada";
+
+    const cliente = await DB.connect();
+    try {
+        await cliente.query("BEGIN");
+
+        const prodRes = await cliente.query(
+            "SELECT quantidade FROM produtos WHERE id = $1 AND ativo = TRUE FOR UPDATE",
+            [prodId]
+        );
+
+        if (prodRes.rows.length === 0) {
+            await cliente.query("ROLLBACK");
+            const produtos = await DB.query("SELECT id, nome, quantidade FROM produtos WHERE ativo = TRUE ORDER BY nome");
+            return res.render("admin/movimentacoes/form", { produtos: produtos.rows, erro: "Produto não encontrado." });
+        }
+
+        const estoqueAtual = prodRes.rows[0].quantidade;
+
+        if (tipoNorm === "saida" && estoqueAtual < qtd) {
+            await cliente.query("ROLLBACK");
+            const produtos = await DB.query("SELECT id, nome, quantidade FROM produtos WHERE ativo = TRUE ORDER BY nome");
+            return res.render("admin/movimentacoes/form", {
+                produtos: produtos.rows,
+                erro: `Estoque insuficiente! Disponível: ${estoqueAtual} un.`
+            });
+        }
+
+        const variacao = tipoNorm === "entrada" ? qtd : -qtd;
+
+        await cliente.query(
+            "UPDATE produtos SET quantidade = quantidade + $1 WHERE id = $2",
+            [variacao, prodId]
+        );
+
+        await cliente.query(
+            `INSERT INTO movimentacoes (produto_id, tipo, quantidade, motivo, criado_em)
+             VALUES ($1, $2, $3, $4, NOW())`,
+            [prodId, tipoNorm, qtd, motivo && motivo.trim() ? motivo.trim() : null]
+        );
+
+        await cliente.query("COMMIT");
+        res.redirect("/admin/movimentacoes");
+    } catch (erro) {
+        await cliente.query("ROLLBACK");
+        console.error("Erro ao salvar movimentação:", erro);
+        res.redirect("/admin/movimentacoes/nova");
+    } finally {
+        cliente.release();
+    }
 });
 
 module.exports = router;

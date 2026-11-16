@@ -1,0 +1,43 @@
+<%- include('../../includes/head-admin', { subTitulo: 'Usuários' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: 'Usuários', menuAtivo: 'usuarios' }) %>
+
+<main class="dashboard-container">
+    <div class="header-action-row">
+        <a href="/admin/usuarios/novo" class="btn-primary-action">Novo Usuário</a>
+    </div>
+
+    <div class="dashboard-card table-card">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NOME</th>
+                    <th>E-MAIL</th>
+                    <th>SITUAÇÃO</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if (usuarios && usuarios.length > 0) { %>
+                    <% usuarios.forEach(u => { %>
+                        <tr>
+                            <td><%= u.id %></td>
+                            <td><strong><%= u.nome %></strong></td>
+                            <td><%= u.email %></td>
+                            <td>
+                                <span class="badge-status <%= (u.situacao === 'Inativo') ? 'status-inativo' : 'status-ativo' %>">
+                                    <%= u.situacao || 'Ativo' %>
+                                </span>
+                            </td>
+                        </tr>
+                    <% }) %>
+                <% } else { %>
+                    <tr>
+                        <td colspan="4" class="text-center">Nenhum usuário cadastrado.</td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

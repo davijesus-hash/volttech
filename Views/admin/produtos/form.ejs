@@ -1,0 +1,80 @@
+<% const editando = typeof produto !== 'undefined' && produto !== null; %>
+<%- include('../../includes/head-admin', { subTitulo: editando ? 'Editar produto' : 'Cadastro de produto' }) %>
+<%- include('../../includes/navbar-admin', { subTitulo: editando ? 'Editar produto' : 'Cadastro de produto', menuAtivo: 'produtos' }) %>
+
+<main class="dashboard-container" style="margin-top: 40px; padding-bottom: 40px;">
+    <div class="dashboard-card form-card-large">
+        <form action="<%= editando ? '/admin/produtos/editar/' + produto.id : '/admin/produtos/salvar' %>" method="POST" class="admin-form">
+            <div class="form-group">
+                <label>Nome do produto</label>
+                <input type="text" name="nome" value="<%= editando ? produto.nome : '' %>" placeholder="Ex: iPhone 13 Pro Max" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Marca</label>
+                <input type="text" name="marca" value="<%= editando ? (produto.marca || '') : '' %>" placeholder="Ex: Apple" required class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Categoria</label>
+                <select name="categoria_id" class="input-dash">
+                    <option value="">Selecione uma categoria...</option>
+                    <% if (categorias) { %>
+                        <% categorias.forEach(c => { %>
+                            <option value="<%= c.id %>" <%= (editando && produto.categoria_id === c.id) ? 'selected' : '' %>>
+                                <%= c.nome %>
+                            </option>
+                        <% }) %>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" name="preco" value="<%= editando ? produto.preco : '' %>" placeholder="Ex: 3500.00" required class="input-dash">
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" name="quantidade" value="<%= editando ? produto.quantidade : '' %>" placeholder="Ex: 1" required class="input-dash">
+                </div>
+                <div class="form-group">
+                    <label>Quantidade mínima</label>
+                    <input type="number" name="qtd_minima" value="<%= editando ? (produto.qtd_minima || 5) : 5 %>" placeholder="Ex: 5" class="input-dash">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Link da Imagem (URL da Internet)</label>
+                <input type="url" name="imagem_url" value="<%= editando ? (produto.imagem_url || '') : '' %>" placeholder="https://exemplo.com/foto.jpg" class="input-dash">
+            </div>
+
+            <div class="form-group">
+                <label>Condição</label>
+                <% const condAtual = editando ? produto.condicao : 'Excelente'; %>
+                <div class="segmented-control">
+                    <label>
+                        <input type="radio" name="condicao" value="Excelente" <%= condAtual === 'Excelente' ? 'checked' : '' %>>
+                        <span>Excelente</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="condicao" value="Bom" <%= (condAtual === 'Bom' || condAtual === 'Muito bom') ? 'checked' : '' %>>
+                        <span>Bom</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="condicao" value="Aceitável" <%= condAtual === 'Aceitável' ? 'checked' : '' %>>
+                        <span>Aceitável</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions-right">
+                <a href="/admin/produtos" class="btn-cancelar">Cancelar</a>
+                <button type="submit" class="btn-salvar"><%= editando ? 'Salvar alterações' : 'Salvar' %></button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
