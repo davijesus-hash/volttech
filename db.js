@@ -3,7 +3,7 @@ require("dotenv").config();
 
 const DB = new Pool({
     host: "localhost",
-    port: 5432,
+    port: 5433,
     user: "postgres",
     password: "admin",
     database: "volttech"
