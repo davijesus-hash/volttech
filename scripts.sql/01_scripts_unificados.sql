@@ -2,8 +2,7 @@
 -- RESET E CRIAÇÃO COMPLETA DO BANCO VOLTTECH
 -- ==========================================
 
-DROP SCHEMA public CASCADE;
-CREATE SCHEMA public;
+CREATE DATABASE volttech;
 
 CREATE TABLE usuarios (
     id SERIAL PRIMARY KEY,

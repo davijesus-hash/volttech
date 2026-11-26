@@ -308,6 +308,27 @@
     font-weight: 600;
 }
 
+.btn-table-delete {
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    margin-left: 6px;
+    display: inline-block;
+    vertical-align: middle;
+    transition: background-color 0.2s ease;
+}
+
+.btn-table-delete:hover {
+    background-color: #dc2626;
+}
+
 /* Formulários Largos */
 .form-card-large {
     max-width: 800px;

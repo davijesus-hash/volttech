@@ -25,6 +25,15 @@
                             <td><%= c.descricao || '-' %></td>
                             <td class="text-right">
                                 <a href="/admin/categorias/editar/<%= c.id %>" class="btn-table-edit">Editar</a>
+                                <button
+                                    type="button"
+                                    class="btn-table-delete"
+                                    data-id="<%= c.id %>"
+                                    data-nome="<%= c.nome %>"
+                                    onclick="deletarCategoria(this)"
+                                >
+                                    Excluir
+                                </button>
                             </td>
                         </tr>
                     <% }) %>
@@ -37,5 +46,38 @@
         </table>
     </div>
 </main>
+
+<script>
+    async function deletarCategoria(botao) {
+        const id = botao.dataset.id;
+        const nome = botao.dataset.nome;
+
+        if (!confirm(`Tem certeza que deseja excluir a categoria "${nome}"?`)) {
+            return;
+        }
+
+        try {
+            const resposta = await fetch(`/api/categorias/${id}`, {
+                method: "DELETE"
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                alert(dados.erro || "Não foi possível excluir a categoria.");
+                return;
+            }
+
+            const tbody = botao.closest("tbody");
+            botao.closest("tr").remove();
+
+            if (tbody.querySelectorAll("tr").length === 0) {
+                window.location.reload();
+            }
+        } catch (erro) {
+            alert("Erro de conexão ao tentar excluir a categoria.");
+        }
+    }
+</script>
 </body>
 </html>
