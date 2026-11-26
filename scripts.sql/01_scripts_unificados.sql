@@ -1,9 +1,6 @@
 -- ==========================================
--- RESET E CRIAÇÃO COMPLETA DO BANCO VOLTTECH
+-- CRIAÇÃO COMPLETA DO BANCO VOLTTECH
 -- ==========================================
-
-CREATE DATABASE volttech;
-
 CREATE TABLE usuarios (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,

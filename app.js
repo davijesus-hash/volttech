@@ -36,16 +36,22 @@ app.use((req, res, next) => {
 
 // Importação dos Módulos de Rotas
 const adminRoutes = require("./routes/admin");
-const produtosRoutes = require("./routes/produtos");
-const categoriasRoutes = require("./routes/categorias");
-const usuariosRoutes = require("./routes/usuarios");
-const pedidosRoutes = require("./routes/pedidos");
-const estoqueRoutes = require("./routes/estoque");
-
-// ==========================================
-// ROTAS MÓDULO ADMINISTRATIVO (/admin)
-// ==========================================
 app.use("/admin", adminRoutes);
+
+const produtosRoutes = require("./routes/produtos");
+app.use("/api/produtos", produtosRoutes);
+
+const categoriasRoutes = require("./routes/categorias");
+app.use("/api/categorias", categoriasRoutes);
+
+const usuariosRoutes = require("./routes/usuarios");
+app.use("/api/usuarios", usuariosRoutes);
+
+const pedidosRoutes = require("./routes/pedidos");
+app.use("/api/pedidos", pedidosRoutes);
+
+const estoqueRoutes = require("./routes/estoque");
+app.use("/api/estoque", estoqueRoutes);
 
 // ==========================================
 // ROTAS PÚBLICAS DA LOJA (CLIENTE)
@@ -131,12 +137,6 @@ app.get("/api/saude", async (req, res) => {
     res.status(503).json({ servidor: "online", banco: "indisponível" });
   }
 });
-
-app.use("/api/produtos", produtosRoutes);
-app.use("/api/categorias", categoriasRoutes);
-app.use("/api/usuarios", usuariosRoutes);
-app.use("/api/pedidos", pedidosRoutes);
-app.use("/api/estoque", estoqueRoutes);
 
 // ==========================================
 // TRATAMENTO DE ERROS E 404

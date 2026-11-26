@@ -1,24 +1,24 @@
 <header class="navbar navbar-admin">
-    <div class="logo">
-        <a href="/admin/dashboard">
-            <img src="/img/VoltTech.png" alt="Logo VoltTech" class="logo-icon"
-                onerror="this.src='https://via.placeholder.com/40'">
-            <div>
-                <h1>VoltTech</h1>
-                <span class="sub-logo"><%= subTitulo || 'Dashboard' %></span>
-            </div>
-        </a>
-    </div>
-    <div class="admin-header-right">
-        <nav class="nav-links-admin">
-            <a href="/admin/categorias" class="<%= menuAtivo === 'categorias' ? 'active' : '' %>">Categorias</a>
-            <a href="/admin/produtos" class="<%= menuAtivo === 'produtos' ? 'active' : '' %>">Estoque</a>
-            <a href="/admin/movimentacoes" class="<%= menuAtivo === 'movimentacoes' ? 'active' : '' %>">Movimentações</a>
-            <a href="/admin/usuarios" class="<%= menuAtivo === 'usuarios' ? 'active' : '' %>">Usuários</a>
-        </nav>
-        <span class="user-greeting">Bem-vindo, <strong><%= usuarioLogado ? usuarioLogado.nome : 'Administrador' %></strong></span>
-        <a href="/logout" class="nav-item sair" title="Sair">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        </a>
-    </div>
+  <div class="logo">
+    <a href="/admin/dashboard">
+      <img src="/img/VoltTech.png" alt="Logo VoltTech" class="logo-icon" onerror="this.src='https://via.placeholder.com/40'">
+      <div>
+        <h1>VoltTech</h1>
+        <span class="sub-logo"><%= subTitulo || 'Dashboard' %></span>
+      </div>
+    </a>
+  </div>
+  <div class="admin-header-right">
+    <nav class="nav-links-admin">
+      <a href="/admin/categorias" class="<%= menuAtivo === 'categorias' ? 'active' : '' %>">Categorias</a>
+      <a href="/admin/produtos" class="<%= menuAtivo === 'produtos' ? 'active' : '' %>">Estoque</a>
+      <a href="/admin/movimentacoes" class="<%= menuAtivo === 'movimentacoes' ? 'active' : '' %>">Movimentações</a>
+      <a href="/admin/usuarios" class="<%= menuAtivo === 'usuarios' ? 'active' : '' %>">Usuários</a>
+      <span class="user-greeting">Bem-vindo, <strong><%= usuarioLogado ? usuarioLogado.nome : 'Administrador' %></strong></span>
+      <a href="/logout" class="nav-item sair" title="Sair">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+      </a>
+    </nav>
+
+  </div>
 </header>

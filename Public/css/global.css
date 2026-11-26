@@ -139,3 +139,29 @@ html, body {
     -ms-overflow-style: none;  /* IE e Edge */
     scrollbar-width: none;  /* Firefox */
 }
+
+/* Anima apenas o conteúdo que vem depois do header/nav */
+header ~ *,
+nav ~ *,
+.btn-admin ~ *{
+  animation: pageFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Saída suave sem apagar o header */
+body.page-exit header ~ *,
+body.page-exit nav ~ * {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
