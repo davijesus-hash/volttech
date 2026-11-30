@@ -1,6 +1,9 @@
 -- ==========================================
 -- CRIAÇÃO COMPLETA DO BANCO VOLTTECH
 -- ==========================================
+
+-- CASO NÃO TENHA O BANCO DE DADOS: == CREATE DATABASE volttech; ==
+
 CREATE TABLE usuarios (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
