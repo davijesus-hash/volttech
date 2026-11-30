@@ -247,6 +247,23 @@ router.post("/usuarios/salvar", async (req, res) => {
     }
 });
 
+router.post("/usuarios/deletar/:id", async (req, res) => {
+    const idParaExcluir = parseInt(req.params.id);
+
+    try {
+        // Impede que o usuário logado exclua a própria conta
+        if (req.session.usuario && req.session.usuario.id === idParaExcluir) {
+            return res.redirect("/admin/usuarios");
+        }
+
+        await DB.query("DELETE FROM usuarios WHERE id = $1", [idParaExcluir]);
+        res.redirect("/admin/usuarios");
+    } catch (erro) {
+        console.error("Erro ao excluir usuário:", erro);
+        res.redirect("/admin/usuarios");
+    }
+});
+
 // ==========================================
 // 4. CATEGORIAS (/admin/categorias)
 // ==========================================

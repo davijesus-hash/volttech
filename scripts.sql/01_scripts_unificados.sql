@@ -73,8 +73,8 @@ INSERT INTO categorias (nome, descricao) VALUES
 ('Smartwatch', 'Relógios inteligentes e acessórios');
 
 INSERT INTO produtos (nome, marca, condicao, preco, quantidade, qtd_minima, categoria_id, imagem_url) VALUES
-('iPhone 13 Pro 128GB', 'Apple', 'Excelente', 3499.90, 12, 3, 1, 'https://via.placeholder.com/300'),
-('MacBook Air M1 8GB', 'Apple', 'Muito bom', 4890.00, 6, 2, 2, 'https://via.placeholder.com/300');
+('iPhone 13 Pro 128GB', 'Apple', 'Excelente', 3499.90, 12, 3, 1, 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/refurb-iphone-13-pro-blue-2023?wid=2000&hei=1897&fmt=jpeg&qlt=95&.v=1679072987994'),
+('MacBook Air M1 8GB', 'Apple', 'Muito bom', 4890.00, 6, 2, 2, 'https://macfinder.co.uk/wp-content/uploads/2022/12/img-MacBook-Air-13-Inch-56295-scaled-scaled-1250x1250.jpg');
 
 INSERT INTO movimentacoes (produto_id, tipo, quantidade, motivo) VALUES
 (1, 'entrada', 12, 'Estoque inicial'),
