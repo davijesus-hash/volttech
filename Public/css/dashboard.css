@@ -464,3 +464,18 @@ body.page-exit nav ~ * {
   transform: translateY(-4px);
   transition: opacity 0.15s ease, transform 0.15s ease;
 }
+
+.data-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  vertical-align: middle;
+  line-height: 1.4;
+}
