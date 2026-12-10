@@ -264,6 +264,77 @@ router.post("/usuarios/deletar/:id", async (req, res) => {
     }
 });
 
+router.get("/usuarios/editar/:id", async (req, res) => {
+    try {
+        const resultado = await DB.query(
+            "SELECT id, nome, email, situacao, tipo FROM usuarios WHERE id = $1",
+            [req.params.id]
+        );
+        if (resultado.rows.length === 0) return res.redirect("/admin/usuarios");
+
+        res.render("admin/usuarios/form", {
+            usuarioForm: resultado.rows[0],
+            erro: null
+        });
+    } catch (erro) {
+        console.error(erro);
+        res.redirect("/admin/usuarios");
+    }
+});
+
+// SALVAR EDIÇÃO DO USUÁRIO
+router.post("/usuarios/editar/:id", async (req, res) => {
+    const { id } = req.params;
+    const { nome, email, senha, situacao } = req.body;
+
+    try {
+        if (!nome || !nome.trim() || !email || !email.trim()) {
+            return res.render("admin/usuarios/form", {
+                usuarioForm: { id, nome, email, situacao },
+                erro: "Preencha o nome e o e-mail do usuário."
+            });
+        }
+
+        const emailNormalizado = email.trim().toLowerCase();
+        const situacaoValida = situacao === "Inativo" ? "Inativo" : "Ativo";
+
+        if (senha && senha.trim().length > 0) {
+            if (senha.length < 8) {
+                return res.render("admin/usuarios/form", {
+                    usuarioForm: { id, nome, email, situacao },
+                    erro: "A nova senha deve ter pelo menos 8 caracteres."
+                });
+            }
+
+            const senhaHash = await bcrypt.hash(senha, 12);
+            await DB.query(
+                `UPDATE usuarios
+                 SET nome = $1, email = $2, senha = $3, situacao = $4
+                 WHERE id = $5`,
+                [nome.trim(), emailNormalizado, senhaHash, situacaoValida, id]
+            );
+        } else {
+            await DB.query(
+                `UPDATE usuarios
+                 SET nome = $1, email = $2, situacao = $3
+                 WHERE id = $4`,
+                [nome.trim(), emailNormalizado, situacaoValida, id]
+            );
+        }
+
+        res.redirect("/admin/usuarios");
+    } catch (erro) {
+        const mensagemErro = erro.code === "23505"
+            ? "Este e-mail já está cadastrado para outro usuário."
+            : "Erro ao atualizar o usuário.";
+
+        res.render("admin/usuarios/form", {
+            usuarioForm: { id, nome, email, situacao },
+            erro: mensagemErro
+        });
+    }
+});
+
 // ==========================================
 // 4. CATEGORIAS (/admin/categorias)
 // ==========================================

@@ -19,33 +19,38 @@
       </thead>
       <tbody>
         <% if (usuarios && usuarios.length > 0) { %>
-          <% usuarios.forEach(u => { %>
-            <tr>
-              <td><%= u.id %></td>
-              <td><strong><%= u.nome %></strong></td>
-              <td><%= u.email %></td>
-              <td>
-                <span class="badge-status <%= (u.situacao === 'Inativo') ? 'status-inativo' : 'status-ativo' %>">
-                  <%= u.situacao || 'Ativo' %>
-                </span>
-              </td>
-              <td>
-                <% if (typeof usuario !== 'undefined' && usuario && usuario.id === u.id) { %>
-                  <span style="font-size: 0.8rem; color: #94a3b8;">(Você)</span>
-                <% } else { %>
-                  <form action="/admin/usuarios/deletar/<%= u.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja excluir o usuário <%= u.nome %>?');">
-                    <button type="submit" class="btn-table-delete" title="Excluir usuário">
-                      Excluir
-                    </button>
-                  </form>
-                <% } %>
-              </td>
-            </tr>
-          <% }) %>
+        <% usuarios.forEach(u => { %>
+        <tr>
+          <td><%= u.id %></td>
+          <td><strong><%= u.nome %></strong></td>
+          <td><%= u.email %></td>
+          <td>
+            <span class="badge-status <%= (u.situacao === 'Inativo') ? 'status-inativo' : 'status-ativo' %>">
+              <%= u.situacao || 'Ativo' %>
+            </span>
+          </td>
+          <td>
+
+            <a href="/admin/usuarios/editar/<%= u.id %>" class="btn-table-edit" title="Editar usuário" style="margin-right: 6px; text-decoration: none;">
+              Editar
+            </a>
+
+            <% if (typeof usuario !== 'undefined' && usuario && usuario.id === u.id) { %>
+            <span style="font-size: 0.8rem; color: #94a3b8;">(Você)</span>
+            <% } else { %>
+            <form action="/admin/usuarios/deletar/<%= u.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Tem certeza que deseja excluir o usuário <%= u.nome %>?');">
+              <button type="submit" class="btn-table-delete" title="Excluir usuário">
+                Excluir
+              </button>
+            </form>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
         <% } else { %>
-          <tr>
-            <td colspan="5" class="text-center">Nenhum usuário cadastrado.</td>
-          </tr>
+        <tr>
+          <td colspan="5" class="text-center">Nenhum usuário cadastrado.</td>
+        </tr>
         <% } %>
       </tbody>
     </table>

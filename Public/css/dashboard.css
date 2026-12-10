@@ -282,20 +282,20 @@
 
 /* Badges de Status das Tabelas */
 .badge-status {
-    padding: 4px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 4px 10px;
     border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: #ffffff;
-    display: inline-block;
 }
 
 .status-ativo {
-    background-color: #10b981;
+    background-color: #dcfce7;
+    color: #15803d;
 }
 
 .status-inativo {
-    background-color: #ef4444;
+    background-color: #fee2e2;
+    color: #b91c1c;
 }
 
 .btn-table-edit {
@@ -315,7 +315,7 @@
     border-radius: 6px;
     padding: 6px 14px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.4;
     cursor: pointer;
@@ -441,41 +441,42 @@
 }
 
 /* Anima apenas o conteúdo que vem depois do header/nav */
-header ~ *,
-nav ~ * {
-  animation: pageFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+header~*,
+nav~* {
+    animation: pageFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Saída suave sem apagar o header */
-body.page-exit header ~ *,
-body.page-exit nav ~ * {
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
+body.page-exit header~*,
+body.page-exit nav~* {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .data-table {
-  width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
 }
 
 .data-table th,
 .data-table td {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  vertical-align: middle;
-  line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: middle;
+    line-height: 1.4;
 }
